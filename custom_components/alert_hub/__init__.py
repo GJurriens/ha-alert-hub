@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from typing import Any
 
 from aiocap_alerts import MeteoAlarmClient
 
@@ -39,8 +40,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+def _snapshot(entry: AlertHubConfigEntry) -> dict[str, Any]:
+    return {
+        subentry_id: (subentry.subentry_type, subentry.title, dict(subentry.data))
+        for subentry_id, subentry in entry.subentries.items()
+    } | {"": dict(entry.data)}
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: AlertHubConfigEntry) -> bool:
     """Set up the hub and its sources."""
+    snapshot = _snapshot(entry)
     hub = AlertHub(hass, entry.entry_id, AlertLevel(entry.data.get(CONF_BANNER_MIN_LEVEL, AlertLevel.INFO)))
     await hub.async_load()
     data = AlertHubData(
@@ -67,6 +76,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: AlertHubConfigEntry) -> 
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    if _snapshot(entry) != snapshot:
+        # A source was added or changed while this setup ran (the update listener was not
+        # registered yet), so the change would otherwise be missed until the next restart.
+        hass.config_entries.async_schedule_reload(entry.entry_id)
     return True
 
 

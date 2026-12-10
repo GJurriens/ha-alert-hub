@@ -116,3 +116,24 @@ async def test_remove_entry_deletes_store(hass: HomeAssistant, fetch: AsyncMock,
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert f"alert_hub.{entry.entry_id}" not in hass_storage
+
+
+async def test_source_added_during_setup(
+    hass: HomeAssistant, fetch: AsyncMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A source added while the entry is still setting up is picked up by a second reload."""
+    freezer.move_to(NOW)
+    entry = make_entry(RWS)
+    original = fetch.side_effect
+
+    def add_during_fetch(self, country, include_superseded=False):  # type: ignore[no-untyped-def]
+        if not any(sub.title == "Power outage" for sub in entry.subentries.values()):
+            hass.config_entries.async_add_subentry(entry, _subentry(POWER_SOURCE))
+        return original(self, country, include_superseded)
+
+    fetch.side_effect = add_during_fetch
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("binary_sensor.power_outage_active") is not None
