@@ -1,0 +1,41 @@
+{
+  "entity": {
+    "sensor": {
+      "banner_title": { "default": "mdi:message-alert" },
+      "banner_text": { "default": "mdi:text-box-outline" },
+      "banner_level": {
+        "default": "mdi:alert-circle",
+        "state": {
+          "none": "mdi:check-circle-outline",
+          "info": "mdi:information-outline",
+          "yellow": "mdi:alert",
+          "orange": "mdi:alert",
+          "red": "mdi:alert-octagon"
+        }
+      },
+      "active_alerts": { "default": "mdi:bell-alert" },
+      "source_level": {
+        "default": "mdi:alert-circle",
+        "state": {
+          "none": "mdi:check-circle-outline",
+          "info": "mdi:information-outline",
+          "yellow": "mdi:alert",
+          "orange": "mdi:alert",
+          "red": "mdi:alert-octagon"
+        }
+      },
+      "last_update": { "default": "mdi:update" }
+    },
+    "event": {
+      "alerts": { "default": "mdi:bell-ring" }
+    }
+  },
+  "services": {
+    "raise_alert": { "service": "mdi:bell-plus" },
+    "clear_alert": { "service": "mdi:bell-remove" },
+    "acknowledge": { "service": "mdi:bell-check" },
+    "snooze": { "service": "mdi:bell-sleep" },
+    "restore": { "service": "mdi:bell-badge" },
+    "get_alerts": { "service": "mdi:format-list-bulleted" }
+  }
+}

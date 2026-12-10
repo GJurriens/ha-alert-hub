@@ -1,0 +1,390 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alert Hub",
+        "description": "Alert Hub verzamelt meldingen uit meerdere bronnen en kiest wat je banner toont. Voeg daarna bronnen toe met MeteoAlarm-bron toevoegen of Voorwaarde-bron toevoegen.",
+        "data": {
+          "banner_min_level": "Minimaal niveau op de banner",
+          "banner_text_length": "Maximale lengte bannertekst"
+        },
+        "data_description": {
+          "banner_min_level": "Meldingen onder dit niveau worden bewaard (zie de actie Meldingen ophalen) maar niet op de banner getoond.",
+          "banner_text_length": "Langere teksten worden ingekort: de laatste zin als die past, anders afgebroken op een woord."
+        }
+      },
+      "reconfigure": {
+        "title": "Bannerinstellingen",
+        "data": {
+          "banner_min_level": "Minimaal niveau op de banner",
+          "banner_text_length": "Maximale lengte bannertekst"
+        },
+        "data_description": {
+          "banner_min_level": "Meldingen onder dit niveau worden bewaard (zie de actie Meldingen ophalen) maar niet op de banner getoond.",
+          "banner_text_length": "Langere teksten worden ingekort: de laatste zin als die past, anders afgebroken op een woord."
+        }
+      }
+    },
+    "abort": {
+      "reconfigure_successful": "Herconfiguratie was succesvol",
+      "single_instance_allowed": "Al geconfigureerd. Slechts één configuratie mogelijk."
+    }
+  },
+  "config_subentries": {
+    "meteoalarm": {
+      "initiate_flow": {
+        "user": "MeteoAlarm-bron toevoegen",
+        "reconfigure": "MeteoAlarm-bron wijzigen"
+      },
+      "entry_type": "MeteoAlarm-bron",
+      "step": {
+        "user": {
+          "title": "MeteoAlarm-land",
+          "description": "MeteoAlarm publiceert de officiële waarschuwingen van de nationale weerdiensten en in sommige landen ook van andere instanties.",
+          "data": {
+            "country": "Land"
+          }
+        },
+        "filters": {
+          "title": "Welke waarschuwingen ({country})",
+          "data": {
+            "name": "Naam",
+            "use_home_location": "Thuislocatie gebruiken",
+            "regions": "Regio's",
+            "senders": "Afzenders",
+            "awareness_types": "Soorten waarschuwing",
+            "min_level": "Minimaal niveau",
+            "lookahead_hours": "Waarschuwingen tonen die beginnen binnen"
+          },
+          "data_description": {
+            "name": "Wordt getoond als bron van de melding, bijv. KNMI.",
+            "use_home_location": "Waarschuwingen tonen waarvan het gebied je huis bevat (KNMI en de meeste weerdiensten sturen een gebied mee).",
+            "regions": "Waarschuwingen voor deze regio's tonen, op naam of regiocode (EMMA_ID, bijv. NL014). Nodig voor afzenders zonder gebied.",
+            "senders": "Alleen deze afzenders, bijv. noreply@knmi.nl. Leeg: alle afzenders.",
+            "awareness_types": "Leeg: alle soorten.",
+            "min_level": "Lagere niveaus worden genegeerd.",
+            "lookahead_hours": "0 toont alleen waarschuwingen die nu gelden."
+          },
+          "sections": {
+            "templates": {
+              "name": "Eigen tekst (optioneel)",
+              "description": "Templates vervangen de standaardtitel (niveau - soort) en -tekst (omschrijving). Variabelen: level, level_label, type, type_label, event, headline, description, instruction, area, sender, onset, expires, web.",
+              "data": {
+                "title_template": "Template titel",
+                "text_template": "Template tekst"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Welke waarschuwingen ({country})",
+          "data": {
+            "use_home_location": "Thuislocatie gebruiken",
+            "regions": "Regio's",
+            "senders": "Afzenders",
+            "awareness_types": "Soorten waarschuwing",
+            "min_level": "Minimaal niveau",
+            "lookahead_hours": "Waarschuwingen tonen die beginnen binnen"
+          },
+          "data_description": {
+            "use_home_location": "Waarschuwingen tonen waarvan het gebied je huis bevat (KNMI en de meeste weerdiensten sturen een gebied mee).",
+            "regions": "Waarschuwingen voor deze regio's tonen, op naam of regiocode (EMMA_ID, bijv. NL014). Nodig voor afzenders zonder gebied.",
+            "senders": "Alleen deze afzenders, bijv. noreply@knmi.nl. Leeg: alle afzenders.",
+            "awareness_types": "Leeg: alle soorten.",
+            "min_level": "Lagere niveaus worden genegeerd.",
+            "lookahead_hours": "0 toont alleen waarschuwingen die nu gelden."
+          },
+          "sections": {
+            "templates": {
+              "name": "Eigen tekst (optioneel)",
+              "description": "Templates vervangen de standaardtitel (niveau - soort) en -tekst (omschrijving). Variabelen: level, level_label, type, type_label, event, headline, description, instruction, area, sender, onset, expires, web.",
+              "data": {
+                "title_template": "Template titel",
+                "text_template": "Template tekst"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "cannot_connect": "Kan de MeteoAlarm-feed voor dit land niet lezen. Probeer het later opnieuw.",
+        "invalid_template": "Deze template is ongeldig.",
+        "no_location": "Gebruik de thuislocatie, of vul minstens één regio in."
+      },
+      "abort": {
+        "reconfigure_successful": "Herconfiguratie was succesvol"
+      }
+    },
+    "entity": {
+      "initiate_flow": {
+        "user": "Voorwaarde-bron toevoegen",
+        "reconfigure": "Voorwaarde-bron wijzigen"
+      },
+      "entry_type": "Voorwaarde-bron",
+      "step": {
+        "user": {
+          "title": "Melding op basis van een voorwaarde",
+          "description": "Toont een melding zolang een template-voorwaarde waar is, voor alles wat Home Assistant weet: een stroomstoring, een rookmelder, een waterlek, een dienst die plat ligt.",
+          "data": {
+            "name": "Naam",
+            "condition": "Voorwaarde",
+            "level": "Niveau",
+            "category": "Categorie",
+            "title_template": "Titel",
+            "text_template": "Tekst",
+            "icon": "Pictogram"
+          },
+          "data_description": {
+            "name": "Naam van de bron, bijv. Stroomstoring.",
+            "condition": "Template; de melding staat aan zolang deze waar is, bijv. {{ is_state('binary_sensor.net', 'off') }}.",
+            "title_template": "Gewone tekst of een template.",
+            "text_template": "Gewone tekst of een template."
+          }
+        },
+        "reconfigure": {
+          "title": "Melding op basis van een voorwaarde",
+          "data": {
+            "condition": "Voorwaarde",
+            "level": "Niveau",
+            "category": "Categorie",
+            "title_template": "Titel",
+            "text_template": "Tekst",
+            "icon": "Pictogram"
+          },
+          "data_description": {
+            "condition": "Template; de melding staat aan zolang deze waar is, bijv. {{ is_state('binary_sensor.net', 'off') }}.",
+            "title_template": "Gewone tekst of een template.",
+            "text_template": "Gewone tekst of een template."
+          }
+        }
+      },
+      "error": {
+        "invalid_template": "Deze template is ongeldig."
+      },
+      "abort": {
+        "reconfigure_successful": "Herconfiguratie was succesvol"
+      }
+    }
+  },
+  "selector": {
+    "level": {
+      "options": {
+        "info": "Informatie",
+        "yellow": "Code geel",
+        "orange": "Code oranje",
+        "red": "Code rood"
+      }
+    },
+    "category": {
+      "options": {
+        "weather": "Weer",
+        "water": "Water",
+        "power": "Stroom",
+        "safety": "Veiligheid",
+        "security": "Beveiliging",
+        "health": "Gezondheid",
+        "technical": "Techniek",
+        "traffic": "Verkeer",
+        "other": "Overig"
+      }
+    },
+    "awareness_type": {
+      "options": {
+        "wind": "Wind",
+        "snow_ice": "Sneeuw/ijzel",
+        "thunderstorm": "Onweer",
+        "fog": "Mist",
+        "high_temperature": "Hitte",
+        "low_temperature": "Kou",
+        "coastal_event": "Kustwaarschuwing",
+        "forest_fire": "Natuurbrand",
+        "avalanche": "Lawine",
+        "rain": "Regen",
+        "flooding": "Hoogwater",
+        "rain_flood": "Wateroverlast"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "banner_title": {
+        "name": "Bannertitel"
+      },
+      "banner_text": {
+        "name": "Bannertekst"
+      },
+      "banner_level": {
+        "name": "Bannerniveau",
+        "state": {
+          "none": "Geen",
+          "info": "Informatie",
+          "yellow": "Code geel",
+          "orange": "Code oranje",
+          "red": "Code rood"
+        }
+      },
+      "active_alerts": {
+        "name": "Actieve meldingen"
+      },
+      "source_level": {
+        "name": "Niveau",
+        "state": {
+          "none": "Geen",
+          "info": "Informatie",
+          "yellow": "Code geel",
+          "orange": "Code oranje",
+          "red": "Code rood"
+        }
+      },
+      "last_update": {
+        "name": "Laatste update"
+      }
+    },
+    "binary_sensor": {
+      "banner_active": {
+        "name": "Melding actief"
+      },
+      "source_active": {
+        "name": "Actief"
+      }
+    },
+    "event": {
+      "alerts": {
+        "name": "Meldingen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "raised": "Nieuw",
+              "cleared": "Verdwenen"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Alert Hub is niet ingesteld of niet geladen."
+    },
+    "unknown_alert": {
+      "message": "Er is geen melding met id {alert_id}."
+    },
+    "not_hidden": {
+      "message": "Melding {alert_id} is niet bevestigd of gesluimerd."
+    },
+    "expires_in_past": {
+      "message": "De eindtijd ligt in het verleden."
+    },
+    "feed_failed": {
+      "message": "Kan de feed van {source} niet lezen: {error}"
+    }
+  },
+  "issues": {
+    "source_unavailable": {
+      "title": "Meldingenbron {source} is niet beschikbaar",
+      "description": "De feed van {source} kon al meer dan een uur niet worden gelezen, dus de meldingen kunnen verouderd zijn. Laatste fout: {error}. Deze melding verdwijnt vanzelf zodra de feed weer werkt."
+    },
+    "template_error": {
+      "title": "Templatefout in meldingenbron {source}",
+      "description": "Een template van {source} werkt niet: {error}. Pas dit aan met Voorwaarde-bron wijzigen op de integratiepagina van Alert Hub."
+    }
+  },
+  "services": {
+    "raise_alert": {
+      "name": "Melding plaatsen",
+      "description": "Plaatst een eigen melding op de banner, bijvoorbeeld vanuit een automatisering. Dezelfde id opnieuw plaatsen vervangt hem.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Je eigen id voor deze melding (kleine letters, cijfers en underscores)."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Korte titel, bijv. Vriezer open."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "Optionele toelichting."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Hoe belangrijk de melding is."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Waar de melding over gaat."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Optioneel pictogram."
+        },
+        "url": {
+          "name": "URL",
+          "description": "Optionele link met meer informatie."
+        },
+        "expires": {
+          "name": "Eindigt om",
+          "description": "De melding op dit tijdstip verwijderen."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "De melding na deze tijd verwijderen (in plaats van een eindtijd)."
+        }
+      }
+    },
+    "clear_alert": {
+      "name": "Melding verwijderen",
+      "description": "Verwijdert een melding die met Melding plaatsen is geplaatst.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "De id die bij het plaatsen is gebruikt."
+        }
+      }
+    },
+    "acknowledge": {
+      "name": "Melding bevestigen",
+      "description": "Verbergt een melding tot het niveau, de titel of de tekst verandert.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Id van de melding, zoals Meldingen ophalen die toont."
+        }
+      }
+    },
+    "snooze": {
+      "name": "Melding sluimeren",
+      "description": "Verbergt een melding een tijdje.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Id van de melding, zoals Meldingen ophalen die toont."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Hoe lang verbergen."
+        }
+      }
+    },
+    "restore": {
+      "name": "Melding weer tonen",
+      "description": "Maakt Bevestigen en Sluimeren ongedaan.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Id van de melding, zoals Meldingen ophalen die toont."
+        }
+      }
+    },
+    "get_alerts": {
+      "name": "Meldingen ophalen",
+      "description": "Geeft alle actieve meldingen terug, belangrijkste eerst.",
+      "fields": {
+        "include_hidden": {
+          "name": "Ook verborgen",
+          "description": "Ook bevestigde, gesluimerde en te lage meldingen teruggeven."
+        }
+      }
+    }
+  }
+}

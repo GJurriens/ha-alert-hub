@@ -1,0 +1,70 @@
+# Two-way sync between this Forgejo repository and the public GitHub repository
+# (used by the Home Assistant Marketplace). Only fast-forwards are pushed: `main` moves to whichever side is
+# ahead, and tags that exist on one side only are copied to the other. Nothing is
+# ever force-pushed or deleted; if `main` has diverged the job fails and the
+# branches must be merged by hand.
+name: GitHub sync
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: github-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync main and tags
+        env:
+          FORGEJO_TOKEN: ${{ github.token }}
+          FORGEJO_REPO: ${{ github.server_url }}/${{ github.repository }}.git
+          GITHUB_SYNC_TOKEN: ${{ secrets.GH_SYNC_TOKEN }}
+          GITHUB_REPO: https://github.com/GJurriens/ha-alert-hub.git
+        run: |
+          set -euo pipefail
+          git init -q sync && cd sync
+          # Credentials come from the environment, never from the URL or argv.
+          git config credential.helper '!f() { echo username=x-access-token; case "$host" in github.com) echo "password=$GITHUB_SYNC_TOKEN";; *) echo "password=$FORGEJO_TOKEN";; esac; }; host=; while IFS== read -r k v; do [ "$k" = host ] && host=$v; done; f'
+          git remote add forgejo "$FORGEJO_REPO"
+          git remote add github "$GITHUB_REPO"
+          git fetch -q --no-tags forgejo '+refs/heads/main:refs/sync/forgejo/main' '+refs/tags/*:refs/sync/forgejo-tags/*'
+          git fetch -q --no-tags github '+refs/heads/main:refs/sync/github/main' '+refs/tags/*:refs/sync/github-tags/*' || true
+
+          fj=$(git rev-parse refs/sync/forgejo/main)
+          gh=$(git rev-parse -q --verify refs/sync/github/main || true)
+          if [ "$fj" = "$gh" ]; then
+            echo "main is in sync ($fj)"
+          elif [ -z "$gh" ] || git merge-base --is-ancestor "$gh" "$fj"; then
+            echo "Forgejo -> GitHub: main $gh..$fj"
+            git push github "$fj:refs/heads/main"
+          elif git merge-base --is-ancestor "$fj" "$gh"; then
+            echo "GitHub -> Forgejo: main $fj..$gh"
+            git push forgejo "$gh:refs/heads/main"
+          else
+            echo "::error::main has diverged (Forgejo $fj, GitHub $gh); merge by hand"
+            exit 1
+          fi
+
+          status=0
+          for side in forgejo github; do
+            other=$([ $side = forgejo ] && echo github || echo forgejo)
+            for ref in $(git for-each-ref --format='%(refname)' "refs/sync/$side-tags/"); do
+              tag=${ref#refs/sync/$side-tags/}
+              mine=$(git rev-parse "$ref")
+              theirs=$(git rev-parse -q --verify "refs/sync/$other-tags/$tag" || true)
+              if [ -z "$theirs" ]; then
+                echo "$side -> $other: tag $tag"
+                git push "$other" "$mine:refs/tags/$tag"
+              elif [ "$mine" != "$theirs" ]; then
+                echo "::error::tag $tag differs between Forgejo and GitHub"
+                status=1
+              fi
+            done
+          done
+          exit $status

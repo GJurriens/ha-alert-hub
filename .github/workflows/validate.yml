@@ -1,0 +1,51 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hacs:
+    # The Marketplace (formerly HACS) still uses hacs.json and these checks.
+    name: Marketplace (HACS) validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # Custom integrations are not in home-assistant/brands; brand/ ships with the integration.
+          ignore: brands
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  tests:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-test.txt
+      - run: pip install -r requirements-test.txt ruff mypy
+      - name: Install aiocap-alerts (from PyPI, or from GitHub until it is published)
+        run: |
+          version="$(jq -r '.requirements[0]' custom_components/alert_hub/manifest.json | cut -d= -f3)"
+          pip install "aiocap-alerts==$version" || pip install "git+https://github.com/GJurriens/aiocap-alerts@v$version"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: pytest -q

@@ -1,0 +1,390 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alert Hub",
+        "description": "Alert Hub collects alerts from several sources and picks what your banner shows. Add sources afterwards with Add MeteoAlarm source or Add condition source.",
+        "data": {
+          "banner_min_level": "Minimum level on the banner",
+          "banner_text_length": "Maximum banner text length"
+        },
+        "data_description": {
+          "banner_min_level": "Alerts below this level are kept (see the get alerts action) but not shown on the banner.",
+          "banner_text_length": "Longer texts are shortened: the last sentence if that fits, otherwise cut at a word."
+        }
+      },
+      "reconfigure": {
+        "title": "Banner settings",
+        "data": {
+          "banner_min_level": "Minimum level on the banner",
+          "banner_text_length": "Maximum banner text length"
+        },
+        "data_description": {
+          "banner_min_level": "Alerts below this level are kept (see the get alerts action) but not shown on the banner.",
+          "banner_text_length": "Longer texts are shortened: the last sentence if that fits, otherwise cut at a word."
+        }
+      }
+    },
+    "abort": {
+      "reconfigure_successful": "Re-configuration was successful",
+      "single_instance_allowed": "Already configured. Only a single configuration possible."
+    }
+  },
+  "config_subentries": {
+    "meteoalarm": {
+      "initiate_flow": {
+        "user": "Add MeteoAlarm source",
+        "reconfigure": "Change MeteoAlarm source"
+      },
+      "entry_type": "MeteoAlarm source",
+      "step": {
+        "user": {
+          "title": "MeteoAlarm country",
+          "description": "MeteoAlarm publishes the official warnings of the national weather services and, in some countries, other agencies.",
+          "data": {
+            "country": "Country"
+          }
+        },
+        "filters": {
+          "title": "Which warnings ({country})",
+          "data": {
+            "name": "Name",
+            "use_home_location": "Use the home location",
+            "regions": "Regions",
+            "senders": "Senders",
+            "awareness_types": "Warning types",
+            "min_level": "Minimum level",
+            "lookahead_hours": "Show warnings starting within"
+          },
+          "data_description": {
+            "name": "Shown as the source of the alert, e.g. KNMI.",
+            "use_home_location": "Match warnings whose polygon contains your home (KNMI and most weather services send polygons).",
+            "regions": "Match warnings for these regions, by name or region code (EMMA_ID, e.g. NL014). Needed for senders without polygons.",
+            "senders": "Only these senders, e.g. noreply@knmi.nl. Empty: all senders.",
+            "awareness_types": "Empty: all types.",
+            "min_level": "Lower levels are ignored.",
+            "lookahead_hours": "0 shows only warnings that are in force now."
+          },
+          "sections": {
+            "templates": {
+              "name": "Custom text (optional)",
+              "description": "Templates replace the standard title (level - type) and text (description). Variables: level, level_label, type, type_label, event, headline, description, instruction, area, sender, onset, expires, web.",
+              "data": {
+                "title_template": "Title template",
+                "text_template": "Text template"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Which warnings ({country})",
+          "data": {
+            "use_home_location": "Use the home location",
+            "regions": "Regions",
+            "senders": "Senders",
+            "awareness_types": "Warning types",
+            "min_level": "Minimum level",
+            "lookahead_hours": "Show warnings starting within"
+          },
+          "data_description": {
+            "use_home_location": "Match warnings whose polygon contains your home (KNMI and most weather services send polygons).",
+            "regions": "Match warnings for these regions, by name or region code (EMMA_ID, e.g. NL014). Needed for senders without polygons.",
+            "senders": "Only these senders, e.g. noreply@knmi.nl. Empty: all senders.",
+            "awareness_types": "Empty: all types.",
+            "min_level": "Lower levels are ignored.",
+            "lookahead_hours": "0 shows only warnings that are in force now."
+          },
+          "sections": {
+            "templates": {
+              "name": "Custom text (optional)",
+              "description": "Templates replace the standard title (level - type) and text (description). Variables: level, level_label, type, type_label, event, headline, description, instruction, area, sender, onset, expires, web.",
+              "data": {
+                "title_template": "Title template",
+                "text_template": "Text template"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "cannot_connect": "Cannot read the MeteoAlarm feed for this country. Try again later.",
+        "invalid_template": "This template is not valid.",
+        "no_location": "Use the home location, or enter at least one region."
+      },
+      "abort": {
+        "reconfigure_successful": "Re-configuration was successful"
+      }
+    },
+    "entity": {
+      "initiate_flow": {
+        "user": "Add condition source",
+        "reconfigure": "Change condition source"
+      },
+      "entry_type": "Condition source",
+      "step": {
+        "user": {
+          "title": "Alert from a condition",
+          "description": "Shows an alert while a template condition is true, for anything Home Assistant knows: a power outage, a smoke detector, a water leak, a service that is down.",
+          "data": {
+            "name": "Name",
+            "condition": "Condition",
+            "level": "Level",
+            "category": "Category",
+            "title_template": "Title",
+            "text_template": "Text",
+            "icon": "Icon"
+          },
+          "data_description": {
+            "name": "Name of the source, e.g. Power outage.",
+            "condition": "Template; the alert is shown while it is true, e.g. {{ is_state('binary_sensor.grid', 'off') }}.",
+            "title_template": "Plain text or a template.",
+            "text_template": "Plain text or a template."
+          }
+        },
+        "reconfigure": {
+          "title": "Alert from a condition",
+          "data": {
+            "condition": "Condition",
+            "level": "Level",
+            "category": "Category",
+            "title_template": "Title",
+            "text_template": "Text",
+            "icon": "Icon"
+          },
+          "data_description": {
+            "condition": "Template; the alert is shown while it is true, e.g. {{ is_state('binary_sensor.grid', 'off') }}.",
+            "title_template": "Plain text or a template.",
+            "text_template": "Plain text or a template."
+          }
+        }
+      },
+      "error": {
+        "invalid_template": "This template is not valid."
+      },
+      "abort": {
+        "reconfigure_successful": "Re-configuration was successful"
+      }
+    }
+  },
+  "selector": {
+    "level": {
+      "options": {
+        "info": "Information",
+        "yellow": "Code yellow",
+        "orange": "Code orange",
+        "red": "Code red"
+      }
+    },
+    "category": {
+      "options": {
+        "weather": "Weather",
+        "water": "Water",
+        "power": "Power",
+        "safety": "Safety",
+        "security": "Security",
+        "health": "Health",
+        "technical": "Technical",
+        "traffic": "Traffic",
+        "other": "Other"
+      }
+    },
+    "awareness_type": {
+      "options": {
+        "wind": "Wind",
+        "snow_ice": "Snow/ice",
+        "thunderstorm": "Thunderstorm",
+        "fog": "Fog",
+        "high_temperature": "Heat",
+        "low_temperature": "Cold",
+        "coastal_event": "Coastal event",
+        "forest_fire": "Forest fire",
+        "avalanche": "Avalanche",
+        "rain": "Rain",
+        "flooding": "Flooding",
+        "rain_flood": "Rain flooding"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "banner_title": {
+        "name": "Banner title"
+      },
+      "banner_text": {
+        "name": "Banner text"
+      },
+      "banner_level": {
+        "name": "Banner level",
+        "state": {
+          "none": "None",
+          "info": "Information",
+          "yellow": "Code yellow",
+          "orange": "Code orange",
+          "red": "Code red"
+        }
+      },
+      "active_alerts": {
+        "name": "Active alerts"
+      },
+      "source_level": {
+        "name": "Level",
+        "state": {
+          "none": "None",
+          "info": "Information",
+          "yellow": "Code yellow",
+          "orange": "Code orange",
+          "red": "Code red"
+        }
+      },
+      "last_update": {
+        "name": "Last update"
+      }
+    },
+    "binary_sensor": {
+      "banner_active": {
+        "name": "Alert active"
+      },
+      "source_active": {
+        "name": "Active"
+      }
+    },
+    "event": {
+      "alerts": {
+        "name": "Alerts",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "raised": "Raised",
+              "cleared": "Cleared"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Alert Hub is not set up or not loaded."
+    },
+    "unknown_alert": {
+      "message": "There is no alert with id {alert_id}."
+    },
+    "not_hidden": {
+      "message": "Alert {alert_id} is not acknowledged or snoozed."
+    },
+    "expires_in_past": {
+      "message": "The end time lies in the past."
+    },
+    "feed_failed": {
+      "message": "Cannot read the feed of {source}: {error}"
+    }
+  },
+  "issues": {
+    "source_unavailable": {
+      "title": "Alert source {source} is unavailable",
+      "description": "The feed of {source} could not be read for over an hour, so its alerts may be out of date. Last error: {error}. This issue disappears by itself once the feed works again."
+    },
+    "template_error": {
+      "title": "Template error in alert source {source}",
+      "description": "A template of {source} does not render: {error}. Fix it with Change condition source on the Alert Hub integration page."
+    }
+  },
+  "services": {
+    "raise_alert": {
+      "name": "Raise alert",
+      "description": "Puts your own alert on the banner, for example from an automation. Raising the same id again replaces it.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Your id for this alert (lower case, digits and underscores)."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Short title, e.g. Freezer open."
+        },
+        "text": {
+          "name": "Text",
+          "description": "Optional explanation."
+        },
+        "level": {
+          "name": "Level",
+          "description": "How important the alert is."
+        },
+        "category": {
+          "name": "Category",
+          "description": "What the alert is about."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "Optional icon."
+        },
+        "url": {
+          "name": "URL",
+          "description": "Optional link with more information."
+        },
+        "expires": {
+          "name": "Ends at",
+          "description": "Remove the alert at this time."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Remove the alert after this long (instead of an end time)."
+        }
+      }
+    },
+    "clear_alert": {
+      "name": "Clear alert",
+      "description": "Removes an alert placed with Raise alert.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "The id used when raising it."
+        }
+      }
+    },
+    "acknowledge": {
+      "name": "Acknowledge alert",
+      "description": "Hides an alert until its level, title or text changes.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Alert id, as shown by Get alerts."
+        }
+      }
+    },
+    "snooze": {
+      "name": "Snooze alert",
+      "description": "Hides an alert for a while.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Alert id, as shown by Get alerts."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long to hide it."
+        }
+      }
+    },
+    "restore": {
+      "name": "Show alert again",
+      "description": "Undoes Acknowledge and Snooze.",
+      "fields": {
+        "alert_id": {
+          "name": "ID",
+          "description": "Alert id, as shown by Get alerts."
+        }
+      }
+    },
+    "get_alerts": {
+      "name": "Get alerts",
+      "description": "Returns all active alerts, most important first.",
+      "fields": {
+        "include_hidden": {
+          "name": "Include hidden",
+          "description": "Also return acknowledged, snoozed and below-minimum alerts."
+        }
+      }
+    }
+  }
+}

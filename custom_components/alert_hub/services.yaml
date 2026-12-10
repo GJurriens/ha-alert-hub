@@ -1,0 +1,78 @@
+raise_alert:
+  fields:
+    alert_id:
+      required: true
+      example: freezer_open
+      selector:
+        text:
+    title:
+      required: true
+      example: Freezer open
+      selector:
+        text:
+    text:
+      selector:
+        text:
+          multiline: true
+    level:
+      default: yellow
+      selector:
+        select:
+          translation_key: level
+          options: [info, yellow, orange, red]
+    category:
+      default: other
+      selector:
+        select:
+          translation_key: category
+          options: [weather, water, power, safety, security, health, technical, traffic, other]
+    icon:
+      selector:
+        icon:
+    url:
+      selector:
+        text:
+          type: url
+    expires:
+      selector:
+        datetime:
+    duration:
+      selector:
+        duration:
+clear_alert:
+  fields:
+    alert_id:
+      required: true
+      example: freezer_open
+      selector:
+        text:
+acknowledge:
+  fields:
+    alert_id:
+      required: true
+      selector:
+        text:
+snooze:
+  fields:
+    alert_id:
+      required: true
+      selector:
+        text:
+    duration:
+      required: true
+      default:
+        hours: 1
+      selector:
+        duration:
+restore:
+  fields:
+    alert_id:
+      required: true
+      selector:
+        text:
+get_alerts:
+  fields:
+    include_hidden:
+      default: false
+      selector:
+        boolean:

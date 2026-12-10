@@ -1,0 +1,15 @@
+{
+  "domain": "alert_hub",
+  "name": "Alert Hub",
+  "codeowners": ["@GJurriens"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/GJurriens/ha-alert-hub/blob/main/docs/index.md",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/GJurriens/ha-alert-hub/issues",
+  "loggers": ["aiocap_alerts"],
+  "requirements": ["aiocap-alerts==0.1.0"],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
