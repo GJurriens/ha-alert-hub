@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from unittest.mock import AsyncMock
 
 from aiocap_alerts import CapConnectionError
@@ -13,6 +12,7 @@ from custom_components.alert_hub.const import (
     CONF_TEXT_TEMPLATE,
     CONF_TITLE_TEMPLATE,
     DOMAIN,
+    METEOALARM_INTERVAL,
     SUBENTRY_METEOALARM,
 )
 from homeassistant.core import HomeAssistant
@@ -28,8 +28,8 @@ async def test_feed_failure_repair(
     entry = await setup(hass, make_entry(RWS))
     sub = subentry_id(entry, "Rijkswaterstaat")
     fetch.side_effect = CapConnectionError("down")
-    for _ in range(14):  # 70 minutes of failing polls
-        freezer.tick(timedelta(minutes=5))
+    for _ in range(5):  # 75 minutes of failing polls
+        freezer.tick(METEOALARM_INTERVAL)
         async_fire_time_changed(hass)
         await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.rijkswaterstaat_active").state == "unavailable"
@@ -41,7 +41,7 @@ async def test_feed_failure_repair(
 
     fetch.side_effect = None
     fetch.return_value = []
-    freezer.tick(timedelta(minutes=5))
+    freezer.tick(METEOALARM_INTERVAL)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.rijkswaterstaat_active").state == "off"

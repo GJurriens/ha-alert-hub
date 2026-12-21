@@ -27,7 +27,9 @@ CONF_LOOKAHEAD: Final = "lookahead_hours"
 CONF_TITLE_TEMPLATE: Final = "title_template"
 CONF_TEXT_TEMPLATE: Final = "text_template"
 DEFAULT_LOOKAHEAD: Final = 12
-METEOALARM_INTERVAL: Final = timedelta(minutes=5)
+# The Netherlands feed is ~37 MB (every Rijkswaterstaat re-issue is kept); warnings
+# rarely change faster than this, so poll gently.
+METEOALARM_INTERVAL: Final = timedelta(minutes=15)
 # A feed that keeps failing for this long raises a repair issue.
 UNAVAILABLE_ISSUE_AFTER: Final = timedelta(hours=1)
 
